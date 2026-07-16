@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>n8n · Régimen Beckham — Diagrama conceptual (demo)</title>
+<style>
+  :root{
+    --navy:#2E2C54; --steel:#5A6B85; --green:#2ECC9A; --green-dark:#1FA87D;
+    --coral:#E85D5D; --coral-soft:#FDECEC; --paper:#F7F8FB; --card:#FFFFFF;
+    --sticky:#FFF0B8; --sticky-edge:#F2D879;
+    --air:#FCB400; --air-soft:#FFF3D6;
+    --hand:"Segoe Print","Bradley Hand","Comic Sans MS",cursive;
+    --ui:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:#EDEFF4;font-family:var(--ui);color:var(--navy)}
+  .board-wrap{width:100%;overflow:auto}
+  .board{position:relative;width:1560px;height:2725px;margin:0 auto;
+    background:var(--paper);
+    background-image:radial-gradient(circle,#D3D8E2 1.3px,transparent 1.3px);
+    background-size:26px 26px;}
+  svg.wires{position:absolute;top:0;left:0;width:1560px;height:2725px;pointer-events:none;z-index:1}
+
+  .head{position:absolute;left:40px;top:22px;z-index:3}
+  .head h1{font-size:26px;font-weight:800;letter-spacing:-.3px}
+  .head h1 span{color:var(--green)}
+  .head p{margin-top:4px;font-size:13px;color:var(--steel)}
+  .legend{position:absolute;right:44px;top:26px;z-index:3;display:flex;flex-direction:column;gap:6px}
+  .lg{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--steel)}
+  .sw{width:22px;height:14px;border-radius:4px;border:2px solid}
+  .sw.trig{background:#EAF7F2;border-color:var(--green-dark)}
+  .sw.logic{background:#fff;border-color:var(--navy)}
+  .sw.air{background:var(--air-soft);border-color:var(--air)}
+  .sw.ext{background:#EEF1F6;border-color:var(--steel)}
+
+  .lane{position:absolute;left:40px;width:1480px;border:2px dashed #C3C9D6;border-radius:16px;
+    background:rgba(255,255,255,.32);z-index:1}
+  .lane .tab{position:absolute;top:-15px;left:22px;background:var(--navy);color:#fff;
+    font-family:var(--hand);font-size:14px;padding:3px 15px;border-radius:8px}
+  .lane .tab b{color:var(--green)}
+
+  .node{position:absolute;background:var(--card);border:2px solid var(--navy);border-radius:11px;
+    padding:9px 13px;z-index:2;box-shadow:0 3px 0 rgba(46,44,84,.13)}
+  .node .tag{display:inline-block;font-size:9px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;
+    padding:2px 7px;border-radius:20px;margin-bottom:5px;background:#EEF1F6;color:var(--steel)}
+  .node h3{font-size:13.5px;line-height:1.22;font-weight:700}
+  .node p{font-size:10.5px;color:var(--steel);margin-top:3px;line-height:1.32}
+  .node.trig{border-color:var(--green-dark);background:#F0FBF7}
+  .node.trig .tag{background:var(--green);color:#0B3D2E}
+  .node.logic .tag{background:var(--navy);color:#fff}
+  .node.air{border-color:var(--air);background:var(--air-soft)}
+  .node.air .tag{background:var(--air);color:#5C4300}
+  .node.ext{border-color:var(--steel);border-style:solid}
+  .node.ext .tag{background:var(--steel);color:#fff}
+  .node.discard{border-color:var(--coral);background:var(--coral-soft)}
+  .node.discard .tag{background:var(--coral);color:#fff}
+  .node.discard h3{color:#B23A3A}
+
+  .pill{position:absolute;z-index:2;font-family:var(--hand);font-size:12px;font-weight:700;
+    padding:2px 10px;border-radius:20px;background:#fff;border:2px solid var(--steel);color:var(--steel)}
+  .pill.g{border-color:var(--green-dark);color:var(--green-dark)}
+  .pill.c{border-color:var(--coral);color:var(--coral)}
+
+  .sticky{position:absolute;background:var(--sticky);border:1px solid var(--sticky-edge);
+    padding:12px 13px 11px;z-index:2;font-family:var(--hand);font-size:12px;line-height:1.42;
+    color:#5C4A00;box-shadow:2px 4px 8px rgba(46,44,84,.15);border-radius:2px}
+  .sticky b{display:block;margin-bottom:3px;font-size:12.5px}
+  .r1{transform:rotate(-1.4deg)} .r2{transform:rotate(1.3deg)}
+
+  .toolbadge{position:absolute;font-family:var(--hand);font-size:11px;font-weight:700;
+    color:var(--green-dark);background:#EAF7F2;border:1.5px dashed var(--green-dark);
+    padding:1px 9px;border-radius:14px;z-index:2}
+</style>
+</head>
+<body>
+<div class="board-wrap">
+<div class="board">
+
+  <div class="head">
+    <h1>n8n · Régimen Beckham <span>— diagrama conceptual</span></h1>
+    <p>Hammad · Paula Escudero &nbsp;|&nbsp; TaxDown · Tax Operations &nbsp;|&nbsp; borrador para demo · comparador ya diseñado (fuera de alcance)</p>
+  </div>
+  <div class="legend">
+    <div class="lg"><span class="sw trig"></span> disparador / entrada (webhook-tool)</div>
+    <div class="lg"><span class="sw logic"></span> lógica determinista en n8n</div>
+    <div class="lg"><span class="sw air"></span> Airtable (persistencia)</div>
+    <div class="lg"><span class="sw ext"></span> externo (bot, Calendly, PDF)</div>
+  </div>
+
+  <svg class="wires">
+    <defs>
+      <marker id="an" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L8,4.5 L0,9 Z" fill="#2E2C54"/></marker>
+      <marker id="ag" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L8,4.5 L0,9 Z" fill="#1FA87D"/></marker>
+      <marker id="aa" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L8,4.5 L0,9 Z" fill="#FCB400"/></marker>
+      <marker id="ac" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L8,4.5 L0,9 Z" fill="#E85D5D"/></marker>
+      <marker id="as" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L8,4.5 L0,9 Z" fill="#5A6B85"/></marker>
+    </defs>
+
+    <!-- bot central bus -->
+    <path d="M780,232 V300" stroke="#5A6B85" stroke-width="2.5" fill="none" marker-end="url(#as)"/>
+
+    <!-- W1 normalizar -->
+    <path d="M780,470 V540" stroke="#1FA87D" stroke-width="3" fill="none" marker-end="url(#ag)"/>
+    <path d="M300,610 H240 V420 H700" stroke="#FCB400" stroke-width="2.2" fill="none" marker-end="url(#aa)" stroke-dasharray="6 5"/>
+    <!-- W1 -> W2 -->
+    <path d="M780,760 V830" stroke="#1FA87D" stroke-width="3" fill="none" marker-end="url(#ag)"/>
+
+    <!-- W2 filtros -->
+    <path d="M780,948 V990" stroke="#E85D5D" stroke-width="2.5" fill="none"/>
+    <path d="M780,990 H432 V981" stroke="#E85D5D" stroke-width="2.5" fill="none" marker-end="url(#ac)"/>
+    <path d="M780,990 H197 V968" stroke="#E85D5D" stroke-width="2.5" fill="none" marker-end="url(#ac)"/>
+    <path d="M780,1000 V1070" stroke="#1FA87D" stroke-width="3" fill="none" marker-end="url(#ag)"/>
+
+    <!-- W3 datos+perfil -->
+    <path d="M1000,1140 H1200 V1230" stroke="#FCB400" stroke-width="2.2" fill="none" marker-end="url(#aa)" stroke-dasharray="6 5"/>
+    <path d="M780,1300 V1420" stroke="#1FA87D" stroke-width="3" fill="none" marker-end="url(#ag)"/>
+
+    <!-- W4 enrutado (antes W5) -->
+    <path d="M620,1490 H360" stroke="#5A6B85" stroke-width="2.5" fill="none" marker-end="url(#as)"/>
+    <path d="M780,1560 V1630" stroke="#1FA87D" stroke-width="3" fill="none" marker-end="url(#ag)"/>
+
+    <!-- W5 reporte (antes W6) -->
+    <path d="M1000,1715 H1200 V1800" stroke="#5A6B85" stroke-width="2.5" fill="none" marker-end="url(#as)"/>
+    <path d="M780,1790 V1860" stroke="#1FA87D" stroke-width="3" fill="none" marker-end="url(#ag)"/>
+
+    <!-- W6 captura (antes W7) -->
+    <path d="M1000,1950 H1200 V2030" stroke="#FCB400" stroke-width="2.2" fill="none" marker-end="url(#aa)" stroke-dasharray="6 5"/>
+
+    <!-- separación visual hacia la nota del comparador (fuera del flujo) -->
+    <path d="M780,2160 V2185" stroke="#5A6B85" stroke-width="2" fill="none" stroke-dasharray="4 4"/>
+  </svg>
+
+  <!-- BOT (externo, arriba) -->
+  <div class="node ext" style="left:600px;top:170px;width:360px">
+    <span class="tag">externo · orquesta la conversación</span>
+    <h3>Bot / agente conversacional (ElevenLabs)</h3>
+    <p>Ejecuta los bloques ⓪–⑧. En cada paso llama a n8n mediante <b>webhooks-tool</b> ↓</p>
+  </div>
+  <div class="toolbadge" style="left:990px;top:250px">↔ una tool por acción</div>
+
+  <!-- ================= W1 ================= -->
+  <div class="lane" style="top:360px;height:400px">
+    <div class="tab">W1 · Acceso + normalización <b>· check de plan EN VIVO al inicio · tool: verificar_plan / normalizar</b></div>
+  </div>
+  <div class="node trig" style="left:640px;top:400px;width:280px">
+    <span class="tag">webhook · trigger</span>
+    <h3>Entrada de datos del bot</h3>
+    <p>Payload JSON con las respuestas del paso</p>
+  </div>
+  <div class="node logic" style="left:340px;top:400px;width:280px">
+    <span class="tag">if · plan EN VIVO (fuente de verdad)</span>
+    <h3>¿Full VIP activo? · ANTES de todo</h3>
+    <p>Sin plan → checkout directo. Es el servicio de tramitación el que exige Full VIP (no depende del comparador, que va aparte). No hay booleano espejo</p>
+  </div>
+  <div class="node discard" style="left:90px;top:405px;width:230px">
+    <span class="tag">sin plan → checkout</span>
+    <h3>→ Checkout (contratar Full VIP)</h3>
+    <p>Se registra intento-sin-plan (lead + timestamp) para la vista 5. Nada se pierde</p>
+  </div>
+  <div class="node logic" style="left:560px;top:540px;width:440px">
+    <span class="tag">code · normalizar + validar</span>
+    <h3>Limpieza de formatos y validación</h3>
+    <p>Fechas a ISO · teléfono · país contra lista cerrada · patrón NIE/NIF · obligatorios</p>
+  </div>
+  <div class="node logic" style="left:560px;top:650px;width:440px">
+    <span class="tag">code · derivados</span>
+    <h3>Cálculo de plazo</h3>
+    <p><b>fecha_limite_149</b> = alta SS + 6 meses &nbsp;·&nbsp; <b>dias_restantes</b> = límite − hoy</p>
+  </div>
+  <div class="node air" style="left:1050px;top:560px;width:200px">
+    <span class="tag">airtable · tabla única</span>
+    <h3>Upsert Expediente</h3>
+    <p>Crea/actualiza el registro. Estado "Datos incompletos" + esqueleto de datos_json vacío</p>
+  </div>
+
+  <!-- ================= W2 ================= -->
+  <div class="lane" style="top:830px;height:230px">
+    <div class="tab">W2 · Filtros eliminatorios <b>· tool: evaluar_filtros · lógica en n8n</b></div>
+  </div>
+  <div class="node logic" style="left:560px;top:870px;width:440px">
+    <span class="tag">switch · kill questions (determinista)</span>
+    <h3>¿Alta SS? · ¿en plazo? · ¿residente últimos 5 años?</h3>
+    <p>n8n decide y devuelve el veredicto al bot (verde / descarte)</p>
+  </div>
+<div class="node discard" style="left:90px;top:855px;width:215px">
+  <span class="tag">rama roja · sin alta SS</span>
+  <h3>DESCARTE con mensaje accionable</h3>
+  <p>«Date de alta en la SS primero» · motivo_descarte=sin_alta_ss · soft delete (recuperable)</p>
+</div>
+<div class="node discard" style="left:325px;top:855px;width:215px">
+  <span class="tag">rama roja · plazo/residencia</span>
+  <h3>DESCARTE (borrado lógico)</h3>
+  <p>eliminado=true + motivo_descarte (plazo_vencido/residente_5_anios) + fecha · recuperable</p>
+</div>
+<div class="pill c" style="left:715px;top:955px">no cumple</div>
+<div class="pill g" style="left:700px;top:1015px">cualifica</div>
+
+  <!-- ================= W3 ================= -->
+  <div class="lane" style="top:1070px;height:290px">
+    <div class="tab">W3 · Datos básicos + perfil <b>· tool: guardar_datos / guardar_perfil</b></div>
+  </div>
+  <div class="node trig" style="left:560px;top:1110px;width:440px">
+    <span class="tag">webhook · por paso</span>
+    <h3>Volcado incremental de cada respuesta</h3>
+    <p>Datos básicos (D1–D5) y perfil (PF1–PF7) conforme el bot los recoge · importes aprox. en € · incluye <b>observaciones_cliente</b></p>
+  </div>
+  <div class="node logic" style="left:560px;top:1225px;width:440px">
+    <span class="tag">code · validación + serialización json</span>
+    <h3>Valida campos y hace merge en datos_json</h3>
+    <p>Hijos/inmuebles → parse → modificar → stringify → escribir (nunca pisar). Cónyuge en 2 campos: <b>conyuge_situacion</b> (→comparador) y <b>conyuge_aplica_regimen</b> (→enrutado)</p>
+  </div>
+  <div class="node air" style="left:1140px;top:1230px;width:210px">
+    <span class="tag">airtable · tabla única</span>
+    <h3>Update Expediente</h3>
+    <p>Campos planos + <b>datos_json</b> (una sola casilla: hijos, inmuebles, comparador)</p>
+  </div>
+
+  <!-- ================= W4 ================= -->
+  <div class="lane" style="top:1420px;height:210px">
+    <div class="tab">W4 · Enrutado claro/complejo <b>· tool: evaluar_enrutado · lógica en n8n</b></div>
+  </div>
+  <div class="node logic" style="left:560px;top:1460px;width:440px">
+    <span class="tag">switch · semáforo (solo señales de perfil)</span>
+    <h3>¿Caso claro o complejo?</h3>
+    <p>«Complejo» si <b>conyuge_aplica_regimen = sí</b>, emprendedor, inversiones en el extranjero… · el comparador (fuera del flujo) y las observaciones NO intervienen</p>
+  </div>
+  <div class="node ext" style="left:110px;top:1458px;width:250px">
+    <span class="tag">rama B · externo</span>
+    <h3>Calendly (reserva llamada)</h3>
+    <p>Barrera antes de la llamada con el fiscal</p>
+  </div>
+  <div class="pill" style="left:410px;top:1468px">complejo</div>
+  <div class="pill g" style="left:700px;top:1575px">claro / tras llamada</div>
+
+  <!-- ================= W5 ================= -->
+  <div class="lane" style="top:1630px;height:290px">
+    <div class="tab">W5 · Reporte fiscal <b>· tool: generar_reporte · antes de los modelos</b></div>
+  </div>
+  <div class="node logic" style="left:560px;top:1670px;width:440px">
+    <span class="tag">code · verificación previa</span>
+    <h3>¿Datos completos, coherentes y JSON válido?</h3>
+    <p>Parsea datos_json; si no parsea o falta algo, devuelve al bot qué repreguntar antes de generar</p>
+  </div>
+  <div class="node logic" style="left:560px;top:1785px;width:440px">
+    <span class="tag">merge · arma el reporte</span>
+    <h3>4 secciones: datos · observaciones · comparador · texto estándar</h3>
+    <p>Sección comparador: <b>pendiente de integración</b> (el comparador vive fuera del flujo) · solo si resultado favorable</p>
+  </div>
+  <div class="node ext" style="left:1140px;top:1800px;width:210px">
+    <span class="tag">pdf · decisión abierta</span>
+    <h3>Genera PDF</h3>
+    <p>n8n (HTML→PDF) o servicio externo · <b>a decidir</b></p>
+  </div>
+
+  <!-- ================= W6 ================= -->
+  <div class="lane" style="top:1930px;height:230px">
+    <div class="tab">W6 · Captura guiada 030 + 149 <b>· tool: guardar_modelo · después del reporte</b></div>
+  </div>
+  <div class="node trig" style="left:560px;top:1970px;width:440px">
+    <span class="tag">webhook · por dato</span>
+    <h3>El bot pide paso a paso los datos del 030 + 149</h3>
+    <p>Cada respuesta entra y se valida igual que en ②</p>
+  </div>
+  <div class="node air" style="left:1140px;top:2030px;width:210px">
+    <span class="tag">airtable</span>
+    <h3>Conforma expediente</h3>
+    <p>Borradores 030/149 · estado "Listo para presentar"</p>
+  </div>
+  <div class="node ext" style="left:110px;top:1975px;width:250px">
+    <span class="tag">cierre</span>
+    <h3>TaxDown presenta ante Hacienda</h3>
+    <p>Gestión final del expediente</p>
+  </div>
+
+
+  <!-- ===== banda comparador (servicio externo) ===== -->
+  <div class="lane" style="top:2185px;height:500px">
+    <div class="tab">📎 Comparador fiscal <b>· FUERA de este diagrama · lead magnet público · SIN conexión actual · futura integración n8n+bot</b></div>
+  </div>
+  <div class="node ext" style="left:110px;top:2225px;width:560px;padding:8px">
+    <span class="tag">servicio externo · formulario</span>
+    <img src="comparador_form.png" style="width:100%;border-radius:6px;display:block;margin-top:4px">
+  </div>
+  <div class="node ext" style="left:700px;top:2225px;width:500px;padding:8px">
+    <span class="tag">servicio externo · resultados</span>
+    <img src="comparador_result.png" style="width:100%;border-radius:6px;display:block;margin-top:4px">
+  </div>
+
+</div>
+</div>
+</body>
+</html>

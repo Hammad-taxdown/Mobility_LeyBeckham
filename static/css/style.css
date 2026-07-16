@@ -1,0 +1,137 @@
+/* ============================================================
+   TaxDown · Beckham — estilos de la página envolvente
+   Estos estilos SOLO afectan a la página que contiene los
+   iframes (cabecera, separadores, márgenes). El contenido de
+   cada diagrama vive aislado dentro de su propio iframe y trae
+   su propio CSS: por eso no hay colisión de clases entre los
+   tres diagramas.
+   ============================================================ */
+
+:root {
+  --navy: #2E2C54;
+  --steel: #5A6B85;
+  --green: #2ECC9A;
+  --green-dark: #1FA87D;
+  --paper: #F7F8FB;
+}
+
+* { box-sizing: border-box; }
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: var(--paper);
+  color: var(--navy);
+}
+
+/* ---------- cabecera ---------- */
+.page-header {
+  padding: 28px 40px 20px;
+  background: #fff;
+  border-bottom: 1px solid #E3E6ED;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.page-header h1 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.page-header h1 span {
+  color: var(--green-dark);
+  font-weight: 600;
+}
+
+.page-header p {
+  margin: 6px 0 14px;
+  font-size: 13px;
+  color: var(--steel);
+}
+
+.page-header code {
+  background: #EEF1F6;
+  padding: 1px 7px;
+  border-radius: 5px;
+  font-size: 12.5px;
+}
+
+.toc {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.toc a {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--navy);
+  text-decoration: none;
+  padding: 6px 14px;
+  border: 1.5px solid var(--navy);
+  border-radius: 20px;
+  transition: background .15s ease, color .15s ease;
+}
+
+.toc a:hover {
+  background: var(--navy);
+  color: #fff;
+}
+
+/* ---------- secciones de diagrama ---------- */
+.diagram-section {
+  padding: 30px 40px 10px;
+  scroll-margin-top: 140px; /* para que el anchor no quede tapado por la cabecera sticky */
+}
+
+.section-title h2 {
+  margin: 0 0 4px;
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--navy);
+}
+
+.section-title p {
+  margin: 0 0 16px;
+  font-size: 13.5px;
+  color: var(--steel);
+}
+
+.iframe-wrap {
+  width: 100%;
+  border: 1px solid #E3E6ED;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 2px 6px rgba(46, 44, 84, .06);
+}
+
+.iframe-wrap iframe {
+  width: 100%;
+  border: none;
+  display: block;
+  /* altura de partida; el script de autosize la ajusta al contenido real */
+  height: 900px;
+}
+
+/* ---------- separador entre diagramas ---------- */
+.section-divider {
+  border: none;
+  border-top: 3px solid var(--green);
+  margin: 10px 40px 0;
+  opacity: .55;
+}
+
+/* ---------- pie ---------- */
+.page-footer {
+  padding: 24px 40px 40px;
+  text-align: center;
+  color: var(--steel);
+  font-size: 12.5px;
+}

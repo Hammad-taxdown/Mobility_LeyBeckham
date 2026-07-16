@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TaxDown · Beckham — Panel de diagramas (local)</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+  <header class="page-header">
+    <h1>Régimen Beckham <span>· panel de diagramas</span></h1>
+    <p>Ejecutándose en local · <code>http://127.0.0.1:5000</code></p>
+
+    <nav class="toc">
+      <a href="#diagrama-bot">① Flujo del bot</a>
+      <a href="#diagrama-n8n">② Flujo de n8n</a>
+      <a href="#diagrama-er">③ Modelo entidad-relación</a>
+    </nav>
+  </header>
+
+  <!-- ============ 1. FLUJO DEL BOT ============ -->
+  <section id="diagrama-bot" class="diagram-section">
+    <div class="section-title">
+      <h2>① Flujo del bot · agente conversacional</h2>
+      <p>Bloques ⓪–⑥ que ejecuta el bot, más la nota final del comparador (fuera del flujo).</p>
+    </div>
+    <div class="iframe-wrap">
+      <iframe
+        src="{{ url_for('static', filename='diagrams/flujo_bot_beckham.html') }}"
+        title="Flujo del bot"
+        loading="lazy">
+      </iframe>
+    </div>
+  </section>
+
+  <hr class="section-divider">
+
+  <!-- ============ 2. FLUJO DE N8N ============ -->
+  <section id="diagrama-n8n" class="diagram-section">
+    <div class="section-title">
+      <h2>② Flujo de n8n · diagrama conceptual</h2>
+      <p>Workflows W1–W6 que soportan al bot, más la nota final del comparador.</p>
+    </div>
+    <div class="iframe-wrap">
+      <iframe
+        src="{{ url_for('static', filename='diagrams/n8n_beckham_conceptual.html') }}"
+        title="Flujo de n8n"
+        loading="lazy">
+      </iframe>
+    </div>
+  </section>
+
+  <hr class="section-divider">
+
+  <!-- ============ 3. MODELO E/R ============ -->
+  <section id="diagrama-er" class="diagram-section">
+    <div class="section-title">
+      <h2>③ Modelo entidad-relación · Airtable</h2>
+      <p>Tabla única Expediente + Hijos + Inmuebles, JSON embebido y soft delete.</p>
+    </div>
+    <div class="iframe-wrap">
+      <iframe
+        src="{{ url_for('static', filename='diagrams/modelo_er_beckham.html') }}"
+        title="Modelo entidad-relación"
+        loading="lazy">
+      </iframe>
+    </div>
+  </section>
+
+  <footer class="page-footer">
+    <p>TaxDown · Tax Operations — panel local de trabajo</p>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/autosize-iframes.js') }}"></script>
+</body>
+</html>

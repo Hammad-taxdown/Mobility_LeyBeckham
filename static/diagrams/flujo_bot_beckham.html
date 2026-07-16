@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flujo del bot · Régimen Beckham — Bloque 1</title>
+<style>
+  :root{
+    --navy:#2E2C54;
+    --steel:#5A6B85;
+    --green:#2ECC9A;
+    --green-dark:#1FA87D;
+    --coral:#E85D5D;
+    --coral-soft:#FDECEC;
+    --paper:#F7F8FB;
+    --card:#FFFFFF;
+    --sticky:#FFF0B8;
+    --sticky-edge:#F2D879;
+    --hand:"Segoe Print","Bradley Hand","Comic Sans MS",cursive;
+    --ui:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:#EDEFF4;font-family:var(--ui);color:var(--navy)}
+  .board-wrap{width:100%;overflow:auto;padding:0}
+  .board{
+    position:relative;width:1560px;height:5400px;margin:0 auto;
+    background:var(--paper);
+    background-image:radial-gradient(circle,#D3D8E2 1.3px,transparent 1.3px);
+    background-size:26px 26px;
+  }
+  svg.wires{position:absolute;top:0;left:0;width:1560px;height:5400px;pointer-events:none;z-index:1}
+
+  /* ---------- mock pantalla blur (gate) ---------- */
+  .paywall{
+    position:absolute;z-index:2;background:#fff;border:2px solid var(--navy);border-radius:14px;
+    overflow:hidden;box-shadow:0 4px 0 rgba(46,44,84,.14);
+  }
+  .paywall .fake{padding:18px 20px;filter:blur(5px);user-select:none}
+  .paywall .fake .ln{height:11px;border-radius:6px;background:#D9DEE8;margin-bottom:10px}
+  .paywall .fake .ln.g{background:#BFEBDD;width:55%}
+  .paywall .overlay{
+    position:absolute;top:0;left:0;right:0;bottom:0;display:flex;flex-direction:column;justify-content:center;align-items:center;
+    text-align:center;padding:14px 24px;background:rgba(255,255,255,.55);backdrop-filter:blur(1px);
+  }
+  .paywall .overlay h3{font-size:15px;font-weight:800;color:var(--navy)}
+  .paywall .overlay p{font-size:11.5px;color:var(--steel);margin-top:6px;line-height:1.4}
+  .paywall .overlay .scar{color:#B23A3A;font-weight:700;margin-top:6px;font-size:11.5px}
+  .paywall .cta{
+    margin-top:12px;background:var(--green);color:#0B3D2E;font-weight:800;font-size:13px;
+    padding:9px 20px;border-radius:26px;border:none;box-shadow:0 3px 0 var(--green-dark);
+  }
+
+  /* ---------- cabecera ---------- */
+  .head{position:absolute;left:40px;top:22px;z-index:3}
+  .head h1{font-size:26px;font-weight:800;letter-spacing:-.3px}
+  .head h1 span{color:var(--green)}
+  .head p{margin-top:4px;font-size:13px;color:var(--steel)}
+  .legend{position:absolute;right:44px;top:30px;z-index:3;display:flex;gap:10px;align-items:center}
+  .lg{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--steel)}
+  .dot{width:12px;height:12px;border-radius:4px}
+  .dot.g{background:var(--green)} .dot.c{background:var(--coral)}
+  .dot.s{background:var(--steel)} .dot.y{background:var(--sticky);border:1px solid var(--sticky-edge)}
+
+  /* ---------- frames ---------- */
+  .frame{position:absolute;border:2px dashed #C3C9D6;border-radius:18px;background:rgba(255,255,255,.35);z-index:1}
+  .frame .tab{
+    position:absolute;top:-16px;left:22px;background:var(--navy);color:#fff;
+    font-family:var(--hand);font-size:15px;padding:4px 16px;border-radius:8px;letter-spacing:.3px;
+  }
+  .frame .tab b{color:var(--green)}
+
+  /* ---------- nodos ---------- */
+  .node{
+    position:absolute;background:var(--card);border:2px solid var(--navy);border-radius:12px;
+    padding:10px 14px;z-index:2;box-shadow:0 3px 0 rgba(46,44,84,.14);
+    transition:transform .12s ease, box-shadow .12s ease;
+  }
+  .node:hover{transform:translateY(-2px);box-shadow:0 6px 10px rgba(46,44,84,.18)}
+  .node .tag{
+    display:inline-block;font-size:9.5px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;
+    padding:2px 7px;border-radius:20px;margin-bottom:5px;background:#EEF1F6;color:var(--steel);
+  }
+  .node h3{font-size:14px;line-height:1.25;font-weight:700}
+  .node p{font-size:11px;color:var(--steel);margin-top:4px;line-height:1.35}
+  .node.decision{border-color:var(--navy)}
+  .node.decision .tag{background:var(--navy);color:#fff}
+  .node.go{border-color:var(--green-dark);background:#F0FBF7}
+  .node.go .tag{background:var(--green);color:#0B3D2E}
+  .node.discard{border-color:var(--coral);background:var(--coral-soft)}
+  .node.discard .tag{background:var(--coral);color:#fff}
+  .node.discard h3{color:#B23A3A}
+  .node.screen{border-style:solid;border-width:2px;border-color:var(--steel)}
+  .node.screen .tag{background:var(--steel);color:#fff}
+  .node.field .tag{background:#EAF7F2;color:var(--green-dark)}
+  .warnchip{
+    display:inline-block;margin-top:6px;font-size:9.5px;font-weight:700;color:#8A6A00;
+    background:#FFF3C4;border:1px solid #EAD27A;border-radius:20px;padding:2px 8px;
+  }
+  .compchip{
+    display:inline-block;margin-top:6px;font-size:9.5px;font-weight:700;color:#0B3D2E;
+    background:#D9F6EC;border:1px solid #9FE3CC;border-radius:20px;padding:2px 8px;
+  }
+  .btnmock{
+    display:inline-block;margin-top:8px;background:#fff;border:2px solid var(--green-dark);
+    color:var(--green-dark);font-weight:800;font-size:12px;padding:7px 16px;border-radius:24px;
+  }
+
+  /* ---------- pills de rama ---------- */
+  .pill{
+    position:absolute;z-index:2;font-family:var(--hand);font-size:12.5px;font-weight:700;
+    padding:2px 11px;border-radius:20px;background:#fff;border:2px solid var(--steel);color:var(--steel);
+  }
+  .pill.g{border-color:var(--green-dark);color:var(--green-dark)}
+  .pill.c{border-color:var(--coral);color:var(--coral)}
+
+  /* ---------- notas adhesivas ---------- */
+  .sticky{
+    position:absolute;background:var(--sticky);border:1px solid var(--sticky-edge);
+    padding:14px 14px 12px;z-index:2;font-family:var(--hand);font-size:12.5px;line-height:1.45;
+    color:#5C4A00;box-shadow:2px 4px 8px rgba(46,44,84,.15);border-radius:2px;
+  }
+  .sticky b{display:block;margin-bottom:4px;font-size:13px}
+  .sticky::before{
+    content:"";position:absolute;top:-9px;left:50%;transform:translateX(-50%) rotate(-2deg);
+    width:64px;height:16px;background:rgba(90,107,133,.28);border-radius:2px;
+  }
+  .r1{transform:rotate(-1.6deg)} .r2{transform:rotate(1.4deg)} .r3{transform:rotate(-1deg)}
+  .r1:hover,.r2:hover,.r3:hover{transform:rotate(0)}
+</style>
+</head>
+<body>
+<div class="board-wrap">
+<div class="board">
+
+  <!-- cabecera -->
+  <div class="head">
+    <h1>Flujo del bot · Régimen Beckham <span>— Bloque 1</span></h1>
+    <p>Hammad · Paula Escudero &nbsp;|&nbsp; TaxDown · Tax Operations &nbsp;|&nbsp; borrador de trabajo v0.10 · comparador FUERA del flujo · descarte F1 con mensaje específico — el flujo lo ejecuta íntegramente el agente conversacional</p>
+  </div>
+  <div class="legend">
+    <div class="lg"><span class="dot g"></span> avance / favorable</div>
+    <div class="lg"><span class="dot c"></span> descarte</div>
+    <div class="lg"><span class="dot s"></span> revisión humana</div>
+    <div class="lg"><span class="dot y"></span> nota pendiente</div>
+  </div>
+
+  <!-- ======== cableado ======== -->
+  <svg class="wires">
+    <defs>
+      <marker id="an" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+        <path d="M0,0 L8,4.5 L0,9 Z" fill="#2E2C54"/></marker>
+      <marker id="ag" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+        <path d="M0,0 L8,4.5 L0,9 Z" fill="#1FA87D"/></marker>
+      <marker id="ac" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+        <path d="M0,0 L8,4.5 L0,9 Z" fill="#E85D5D"/></marker>
+      <marker id="as" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+        <path d="M0,0 L8,4.5 L0,9 Z" fill="#5A6B85"/></marker>
+    </defs>
+    <!-- conectores entre frames (regenerados) -->
+    <path d="M780,600 V640" stroke="#1FA87D" stroke-width="4" fill="none" marker-end="url(#ag)"/>
+    <path d="M780,1440 V1500" stroke="#1FA87D" stroke-width="4" fill="none" marker-end="url(#ag)"/>
+    <path d="M780,1980 V2040" stroke="#1FA87D" stroke-width="4" fill="none" marker-end="url(#ag)"/>
+    <path d="M780,2680 V2740" stroke="#1FA87D" stroke-width="4" fill="none" marker-end="url(#ag)"/>
+    <path d="M780,3360 V3420" stroke="#1FA87D" stroke-width="4" fill="none" marker-end="url(#ag)"/>
+    <path d="M780,3940 V4000" stroke="#1FA87D" stroke-width="4" fill="none" marker-end="url(#ag)"/>
+    <path d="M780,4480 V4540" stroke="#1FA87D" stroke-width="4" fill="none" marker-end="url(#ag)"/>
+  </svg>
+
+  <!-- ======== FRAME 0 · INTRODUCCIÓN + ACCESO ======== -->
+  <div class="frame" style="left:40px;top:130px;width:1480px;height:470px">
+    <div class="tab">⓪ Introducción educativa + acceso <b>· primera pantalla del bot · requiere Full VIP</b></div>
+  </div>
+
+  <div class="node screen" style="left:90px;top:200px;width:620px">
+    <span class="tag">intro · ~5 líneas</span>
+    <h3>Qué es el régimen Beckham, en qué consiste el trámite y resumen de la ley</h3>
+    <p>Régimen fiscal especial para quien se traslada a trabajar a España · tipo fijo del 24% (hasta 600.000 €) durante el año de llegada + 5 siguientes, tributando solo por rentas españolas · se solicita con el Modelo 149 (junto al 030) en los 6 meses desde el alta en la Seguridad Social · comprobamos requisitos, preparamos la solicitud y TaxDown la presenta.</p>
+  </div>
+
+  <div class="node" style="left:770px;top:195px;width:300px">
+    <span class="tag">botón · solo maqueta</span>
+    <h3>Documento explicativo de la ley</h3>
+    <span class="btnmock">⬇ Descargar el documento</span>
+    <p>Descarga aún sin programar: casilla preparada</p>
+  </div>
+
+  <div class="node decision" style="left:110px;top:410px;width:360px;height:130px">
+    <span class="tag">acceso · requiere Full VIP</span>
+    <h3>¿Tiene el usuario plan Full VIP? (verificación EN VIVO)</h3>
+    <p>El servicio de tramitación del expediente requiere Full VIP (no depende del comparador, que va aparte). Se comprueba ANTES de entrar. No hay booleano espejo</p>
+  </div>
+
+  <div class="node discard" style="left:520px;top:410px;width:360px;height:130px">
+    <span class="tag">sin plan · al checkout</span>
+    <h3>→ Checkout (contratar Full VIP)</h3>
+    <p>Se envía al pago directamente, al principio del todo. Se registra intento-sin-plan (lead) + timestamp. Ningún dato se pierde</p>
+  </div>
+
+  <div class="node go" style="left:930px;top:410px;width:340px;height:130px">
+    <span class="tag">con plan · continúa</span>
+    <h3>Accede al flujo completo</h3>
+    <p>Filtros → datos → perfil → enrutado → reporte → captura</p>
+  </div>
+
+  <!-- ======== FRAME 1 · FILTROS ======== -->
+  <div class="frame" style="left:40px;top:640px;width:1480px;height:800px">
+    <div class="tab">① Filtros eliminatorios <b>· kill questions</b></div>
+  </div>
+
+  <div class="node" style="left:90px;top:740px;width:210px">
+    <span class="tag">inicio</span>
+    <h3>Bot · inicio del flujo</h3>
+    <p>«Comprueba en 3 min si puedes acogerte a la Ley Beckham»</p>
+  </div>
+
+  <div class="node decision" style="left:360px;top:728px;width:240px">
+    <span class="tag">F1 · sí / no</span>
+    <h3>¿Alta en la Seguridad Social española?</h3>
+    <p>Sin alta aún → descarte con mensaje específico (no genérico)</p>
+  </div>
+
+  <div class="node decision" style="left:670px;top:728px;width:250px">
+    <span class="tag">F2 · fecha</span>
+    <h3>Fecha de alta en la SS</h3>
+    <p>Lógica: alta + 6 meses &lt; hoy → descarte. La fecha exacta alimenta el cálculo de plazo.</p>
+  </div>
+
+  <div class="node decision" style="left:990px;top:728px;width:270px">
+    <span class="tag">F3 · sí / no</span>
+    <h3>¿Residente fiscal en España en los últimos 5 años?</h3>
+    <p>Con texto de ayuda: qué es «residente fiscal»</p>
+  </div>
+
+  <div class="node go" style="left:1330px;top:1070px;width:180px">
+    <span class="tag">ok</span>
+    <h3>Cualifica ✔</h3>
+    <p>Continúa al bloque ②</p>
+  </div>
+
+  <div class="node discard" style="left:200px;top:1030px;width:300px">
+    <span class="tag">salida · soft delete</span>
+    <h3>DESCARTADO (borrado lógico)</h3>
+    <p>Fin del flujo · el registro se conserva (eliminado=true + motivo + fecha), recuperable · no se piden datos personales</p>
+  </div>
+
+  <div class="node screen" style="left:110px;top:1170px;width:420px">
+    <span class="tag">pantalla F1 · específica · nueva</span>
+    <h3>«Antes tienes que darte de alta en la Seguridad Social 📋»</h3>
+    <p>«Ese es el primer paso: en cuanto tengas tu alta, el plazo de 6 meses empieza a correr y podremos tramitar tu solicitud. Vuelve entonces y seguimos.» · motivo_descarte = sin_alta_ss</p>
+  </div>
+
+  <div class="node screen" style="left:590px;top:1170px;width:420px">
+    <span class="tag">pantalla F2/F3 · genérica</span>
+    <h3>«Ups… no puedes acogerte al régimen 😕»</h3>
+    <p>+ «¿Te ayudamos con tu declaración?» &nbsp;·&nbsp; + «¿Necesitas ayuda? Contáctanos» · motivo_descarte = plazo_vencido / residente_5_anios</p>
+  </div>
+
+  <div class="pill g" style="left:608px;top:753px">Sí</div>
+  <div class="pill g" style="left:923px;top:753px">en plazo</div>
+  <div class="pill g" style="left:1272px;top:750px">No</div>
+  <div class="pill c" style="left:432px;top:862px">No</div>
+  <div class="pill c" style="left:715px;top:862px">+6 meses</div>
+  <div class="pill c" style="left:1137px;top:862px">Sí</div>
+
+  <!-- ======== FRAME 2 · DATOS BÁSICOS ======== -->
+  <div class="frame" style="left:40px;top:1500px;width:1480px;height:480px">
+    <div class="tab">② Datos básicos <b>· con validación de entrada</b></div>
+  </div>
+
+  <div class="node field" style="left:110px;top:1450px;width:350px">
+    <span class="tag">D1 · texto corto</span>
+    <h3>Nombre y apellidos</h3>
+    <p>Solo letras, espacios y guiones · 2–80 caracteres</p>
+  </div>
+  <div class="node field" style="left:500px;top:1450px;width:350px">
+    <span class="tag">D2 · teléfono</span>
+    <h3>Número de teléfono</h3>
+    <p>Campo phone con prefijo de país obligatorio</p>
+  </div>
+  <div class="node field" style="left:890px;top:1450px;width:350px">
+    <span class="tag">D3 · id + regex</span>
+    <h3>NIF / NIE / Pasaporte</h3>
+    <p>Patrón: NIF 8 díg.+letra · NIE X/Y/Z+7 díg.+letra · pasaporte alfanum. 6–12</p>
+  </div>
+  <div class="node field" style="left:110px;top:1600px;width:350px">
+    <span class="tag">D4 · lista cerrada</span>
+    <h3>Nacionalidad</h3>
+    <p>Dropdown contra lista cerrada de países</p>
+  </div>
+  <div class="node field" style="left:500px;top:1600px;width:350px">
+    <span class="tag">D5 · dirección</span>
+    <h3>Domicilio de notificaciones (España)</h3>
+    <p>Obligatorio · alternativa: dirección de confianza</p>
+  </div>
+
+  <!-- ======== FRAME 3 · PERFIL ======== -->
+  <div class="frame" style="left:40px;top:2040px;width:1480px;height:640px">
+    <div class="tab">③ Preguntas de perfil <b>· señales de complejidad</b></div>
+  </div>
+
+  <div class="node field" style="left:110px;top:2130px;width:350px">
+    <span class="tag">PF1 · rangos · en euros</span>
+    <h3>Salario fijo bruto anual (aprox. en €)</h3>
+    <p>Si cobra en otra divisa: equivalente aproximado en euros. Sin selector de divisa</p>
+    <span class="warnchip">✓ anclado a 55.000 € y 600.000 € (PDF IRPF)</span>
+  </div>
+  <div class="node field" style="left:500px;top:2130px;width:350px">
+    <span class="tag">PF2 · opción múltiple</span>
+    <h3>Inversiones: ¿en España o en el extranjero?</h3>
+    <span class="warnchip">⚠ señal de complejidad</span>
+    <span class="compchip">⚠ sin uso en este flujo — antes alimentaba el comparador (ahora desconectado)</span>
+  </div>
+  <div class="node field" style="left:890px;top:2130px;width:350px">
+    <span class="tag">PF3 · sí / no + detalle</span>
+    <h3>¿Tienes inmuebles (en España o fuera)?</h3>
+    <p>No altera el enrutado. El comparador está fuera del flujo: esta pregunta hoy no alimenta nada aquí</p>
+    <span class="compchip">⚠ pendiente de revisión: ¿se mantiene?</span>
+  </div>
+  <div class="node field" style="left:110px;top:2280px;width:350px">
+    <span class="tag">PF4 · opción múltiple cerrada</span>
+    <h3>Motivación del desplazamiento</h3>
+    <p>Contrato español · nómada digital · emprendedor (ENISA) · cónyuge/familiar · otro</p>
+  </div>
+  <div class="node field" style="left:500px;top:2280px;width:350px">
+    <span class="tag">PF5a · sí / no</span>
+    <h3>¿Estás casado o tienes pareja de hecho?</h3>
+    <p>Situación · no altera el enrutado. El comparador está fuera del flujo: hoy no alimenta nada aquí</p>
+    <span class="compchip">⚠ pendiente de revisión: ¿se mantiene?</span>
+  </div>
+  <div class="node field" style="left:890px;top:2280px;width:350px">
+    <span class="tag">PF5b · condicional (si PF5a = sí)</span>
+    <h3>¿Tu cónyuge también quiere acogerse al régimen Beckham?</h3>
+    <span class="warnchip">⚠ dispara «caso complejo»</span>
+  </div>
+  <div class="node field" style="left:110px;top:2460px;width:350px">
+    <span class="tag">PF6 · condicional</span>
+    <h3>¿Tienes ya la carta del empleador?</h3>
+    <p>Solo si PF4 = contrato con empresa española</p>
+  </div>
+  <div class="node field" style="left:500px;top:2460px;width:350px">
+    <span class="tag">PF7 · texto libre · opcional</span>
+    <h3>Observaciones o dudas del cliente</h3>
+    <p>Para el fiscal · no altera el enrutado</p>
+  </div>
+
+  <!-- ======== FRAME 6 · ENRUTADO FINAL ======== -->
+  <div class="frame" style="left:40px;top:2740px;width:1480px;height:620px">
+    <div class="tab">④ Enrutado final <b>· vía directa o llamada</b></div>
+  </div>
+
+  <div class="node decision" style="left:620px;top:2800px;width:320px;height:110px">
+    <span class="tag">lógica de salida</span>
+    <h3>¿Caso claro o caso complejo?</h3>
+    <p>Solo con las señales del perfil (③). El comparador está fuera del flujo (ver nota al final) y no interviene.</p>
+  </div>
+
+  <div class="node" style="left:560px;top:2980px;width:440px">
+    <span class="tag">criterio</span>
+    <h3>Caso claro =</h3>
+    <p>contrato con empresa española (PF4) <b>+</b> carta de trabajo disponible (PF6) <b>+</b> salario bien definido (fijo, en un rango claro) <b>+</b> cónyuge no aplica al régimen (PF5b) <b>+</b> sin perfil emprendedor <b>+</b> sin inversiones en el extranjero</p>
+  </div>
+
+  <div class="pill g" style="left:400px;top:2828px">caso claro</div>
+  <div class="pill" style="left:955px;top:2828px">caso complejo</div>
+
+  <!-- rama favorable -->
+  <div class="node go" style="left:150px;top:2960px;width:300px;height:80px">
+    <span class="tag">salida A</span>
+    <h3>FAVORABLE / DIRECTO</h3>
+    <p>Sin intervención previa del asesor · pasa directo al reporte (⑤)</p>
+  </div>
+
+  <!-- rama llamada -->
+  <div class="node screen" style="left:1015px;top:2960px;width:300px;height:70px">
+    <span class="tag">salida B</span>
+    <h3>CASO COMPLEJO → LLAMADA</h3>
+  </div>
+  <div class="node screen" style="left:1015px;top:3070px;width:300px;height:80px">
+    <span class="tag">barrera</span>
+    <h3>Calendly: elegir fecha</h3>
+    <p>El plan ya se verificó al inicio (⓪): aquí todos tienen Full VIP</p>
+  </div>
+  <div class="node screen" style="left:1015px;top:3200px;width:300px;height:60px">
+    <span class="tag">revisión humana</span>
+    <h3>Llamada con el fiscal</h3>
+  </div>
+
+  <!-- convergencia -->
+  <div class="node go" style="left:580px;top:3240px;width:400px;height:80px">
+    <span class="tag">ambas ramas</span>
+    <h3>Continúan al reporte fiscal (⑤)</h3>
+    <p>En la rama B, siempre después de la llamada</p>
+  </div>
+
+  <!-- ======== FRAME 7 · REPORTE FISCAL ======== -->
+  <div class="frame" style="left:40px;top:3420px;width:1480px;height:520px">
+    <div class="tab">⑤ Reporte fiscal <b>· primero el reporte, después los modelos</b></div>
+  </div>
+
+  <div class="node decision" style="left:110px;top:3510px;width:340px;height:110px">
+    <span class="tag">verificación previa</span>
+    <h3>¿Datos completos y coherentes?</h3>
+    <p>Con todo lo recogido hasta aquí (filtros, datos y perfil) · el bot repregunta lo que falte</p>
+  </div>
+
+  <div class="node go" style="left:110px;top:3690px;width:340px;height:130px">
+    <span class="tag">entrega</span>
+    <h3>Se entrega SIEMPRE tras el enrutado</h3>
+    <p>Después de la llamada cuando la haya · solo si el resultado es favorable · <b>antes</b> de pedir los datos del 030 + 149</p>
+  </div>
+
+  <div class="node screen" style="left:520px;top:3490px;width:480px;height:345px">
+    <span class="tag">estructura fija del reporte</span>
+    <h3>Siempre las mismas secciones, en este orden:</h3>
+    <p><b>1.</b> Todos los datos fiscales y de perfil introducidos por el usuario hasta ese momento.</p>
+    <p><b>2.</b> Observaciones o dudas del cliente (PF7), si las hay.</p>
+    <p><b>3.</b> Resultados del comparador fiscal, <b>si en el futuro se integra</b> con este flujo (hoy no aplica: el comparador vive fuera).</p>
+    <p><b>4.</b> Obligaciones fiscales futuras + advertencias fiscales + recomendaciones generales — <b>texto estándar, idéntico en todos los reportes</b>.</p>
+  </div>
+
+  <!-- ======== FRAME 8 · CAPTURA GUIADA ======== -->
+  <div class="frame" style="left:40px;top:4000px;width:1480px;height:480px">
+    <div class="tab">⑥ Captura guiada <b>· datos de los Modelos 030 + 149</b></div>
+  </div>
+
+  <div class="node go" style="left:110px;top:4090px;width:340px;height:110px">
+    <span class="tag">captura guiada</span>
+    <h3>El bot solicita paso a paso los datos del 030 + 149</h3>
+    <p>Tras entregar el reporte · el cliente no rellena nada a mano</p>
+  </div>
+
+  <div class="node go" style="left:110px;top:4270px;width:340px;height:110px">
+    <span class="tag">en paralelo</span>
+    <h3>Cada respuesta se guarda en Airtable</h3>
+    <p>Y va conformando el expediente (borradores de los modelos)</p>
+  </div>
+
+  <div class="node go" style="left:520px;top:4130px;width:440px;height:100px">
+    <span class="tag">cierre</span>
+    <h3>TaxDown gestiona el expediente y lo presenta ante Hacienda ✔</h3>
+  </div>
+
+  <!-- ======== NOTA FINAL · COMPARADOR FISCAL (FUERA DEL FLUJO) ======== -->
+  <div class="frame" style="left:40px;top:4540px;width:1480px;height:760px">
+    <div class="tab">📎 Nota · Comparador fiscal <b>· FUERA de este flujo · lead magnet público</b></div>
+  </div>
+
+  <div class="node screen" style="left:110px;top:4620px;width:700px;height:150px">
+    <span class="tag">standalone · sin conexión actual</span>
+    <h3>El comparador NO forma parte de este flujo</h3>
+    <p>Es una herramienta <b>independiente</b>: un <i>lead magnet</i> público, con acceso libre para cualquier visitante (no requiere plan Full VIP ni ser cliente de TaxDown). Se menciona aquí únicamente como comodidad, no porque el bot lo invoque.</p>
+  </div>
+
+  <div class="node go" style="left:850px;top:4620px;width:640px;height:150px">
+    <span class="tag">futuro · a integrar</span>
+    <h3>Integración pendiente en n8n + bot</h3>
+    <p>Se prevé conectar el comparador a este flujo (hand-off desde el bot, orquestado por n8n) en una iteración futura. Hasta entonces, sus resultados no llegan al expediente ni al reporte.</p>
+  </div>
+
+  <div class="node screen" style="left:110px;top:4800px;width:600px;padding:8px">
+    <span class="tag">comparador · formulario (referencia)</span>
+    <img src="comparador_form.png" style="width:100%;border-radius:6px;display:block;margin-top:4px">
+  </div>
+  <div class="node screen" style="left:740px;top:4800px;width:540px;padding:8px">
+    <span class="tag">comparador · resultados (referencia)</span>
+    <img src="comparador_result.png" style="width:100%;border-radius:6px;display:block;margin-top:4px">
+  </div>
+
+
+</div>
+</div>
+</body>
+</html>

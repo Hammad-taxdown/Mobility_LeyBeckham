@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Modelo E/R · Régimen Beckham</title>
+<style>
+  :root{
+    --navy:#2E2C54; --steel:#5A6B85; --green:#2ECC9A; --green-dark:#1FA87D;
+    --coral:#E85D5D; --paper:#F7F8FB; --card:#FFFFFF;
+    --sticky:#FFF0B8; --sticky-edge:#F2D879;
+    --air:#FCB400; --air-soft:#FFF3D6;
+    --hand:"Segoe Print","Bradley Hand","Comic Sans MS",cursive;
+    --ui:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:#EDEFF4;font-family:var(--ui);color:var(--navy)}
+  .board-wrap{width:100%;overflow:auto}
+  .board{position:relative;width:1560px;height:1950px;margin:0 auto;
+    background:var(--paper);
+    background-image:radial-gradient(circle,#D3D8E2 1.3px,transparent 1.3px);
+    background-size:26px 26px;}
+  svg.wires{position:absolute;top:0;left:0;width:1560px;height:1950px;pointer-events:none;z-index:1}
+
+  .head{position:absolute;left:40px;top:22px;z-index:3}
+  .head h1{font-size:26px;font-weight:800;letter-spacing:-.3px}
+  .head h1 span{color:var(--green)}
+  .head p{margin-top:4px;font-size:13px;color:var(--steel)}
+  .legend{position:absolute;right:44px;top:26px;z-index:3;display:flex;flex-direction:column;gap:6px}
+  .lg{display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--steel)}
+  .sw{width:22px;height:14px;border-radius:4px;border:2px solid;flex:none}
+  .sw.pk{background:#EAF7F2;border-color:var(--green-dark)}
+  .sw.ic{background:var(--air-soft);border-color:var(--air)}
+  .sw.calc{background:#EEF1F6;border-color:var(--steel)}
+  .sw.norm{background:#fff;border-color:var(--navy)}
+  .sw.js{background:#E8E6FA;border-color:#6C63C7}
+  .sw.sd{background:#FDECEC;border-color:var(--coral)}
+  .entity .row.js{background:#E8E6FA}
+  .entity .row.js .fn{color:#4A429E}
+  .entity .row.sd{background:#FDECEC}
+  .entity .row.sd .fn{color:#B23A3A}
+  .jsoncard{position:absolute;z-index:2;background:#2E2C54;color:#DDE3F0;border-radius:12px;
+    box-shadow:0 4px 0 rgba(46,44,84,.25);padding:14px 18px;font-family:Consolas,Menlo,monospace;
+    font-size:11.5px;line-height:1.55;white-space:pre}
+  .jsoncard .jt{font-family:var(--ui);font-size:11px;font-weight:700;letter-spacing:.8px;
+    text-transform:uppercase;color:#2ECC9A;display:block;margin-bottom:8px}
+  .jsoncard .k{color:#8FE8C8}.jsoncard .s{color:#F5C4B3}.jsoncard .n{color:#AFC8F5}
+  .views{position:absolute;z-index:2;background:var(--card);border:2px solid var(--navy);border-radius:12px;
+    box-shadow:0 4px 0 rgba(46,44,84,.14);overflow:hidden}
+  .views .vtitle{background:var(--navy);color:#fff;font-weight:800;font-size:15px;padding:9px 14px}
+  .views .vtitle b{color:var(--green);font-family:var(--hand);font-size:12px;font-weight:700;margin-left:8px}
+  .views .vgrid{display:flex}
+  .views .vcol{flex:1}
+  .views .vrow{padding:7px 14px;border-bottom:1px solid #EEF1F6;font-size:12px;line-height:1.35}
+  .views .vrow .vn{font-weight:700;display:block}
+  .views .vrow .vf{color:var(--steel);font-size:10.5px;font-family:Consolas,Menlo,monospace}
+  .views .vcol:first-child{border-right:1px solid #EEF1F6}
+
+  /* entidad = tabla */
+  .entity{position:absolute;background:var(--card);border:2px solid var(--navy);border-radius:12px;
+    z-index:2;box-shadow:0 4px 0 rgba(46,44,84,.14);overflow:hidden}
+  .entity .etitle{background:var(--navy);color:#fff;font-weight:800;font-size:15px;
+    padding:9px 14px;letter-spacing:.4px;display:flex;justify-content:space-between;align-items:center}
+  .entity .etitle .card1{font-family:var(--hand);font-size:12px;color:var(--green);font-weight:700}
+  .entity .row{display:flex;justify-content:space-between;gap:10px;padding:5px 14px;font-size:12px;
+    border-bottom:1px solid #EEF1F6;line-height:1.3}
+  .entity .row:last-child{border-bottom:none}
+  .entity .row .fn{font-weight:600}
+  .entity .row .ft{color:var(--steel);font-size:10.5px;white-space:nowrap}
+  .entity .row.pk{background:#F0FBF7}
+  .entity .row.pk .fn{color:var(--green-dark)}
+  .entity .row.ic{background:var(--air-soft)}
+  .entity .row.ic .fn{color:#8A6A00}
+  .entity .row.calc .fn{color:var(--steel);font-style:italic}
+  .entity .sechd{background:#F1EFE8;color:var(--steel);font-size:9.5px;font-weight:700;
+    letter-spacing:.7px;text-transform:uppercase;padding:3px 14px}
+
+  .pill{position:absolute;z-index:3;font-family:var(--hand);font-size:13px;font-weight:700;
+    padding:3px 12px;border-radius:20px;background:#fff;border:2px solid var(--green-dark);color:var(--green-dark)}
+
+  .sticky{position:absolute;background:var(--sticky);border:1px solid var(--sticky-edge);
+    padding:13px 14px 12px;z-index:2;font-family:var(--hand);font-size:12.5px;line-height:1.45;
+    color:#5C4A00;box-shadow:2px 4px 8px rgba(46,44,84,.15);border-radius:2px}
+  .sticky b{display:block;margin-bottom:4px;font-size:13px}
+  .r1{transform:rotate(-1.5deg)} .r2{transform:rotate(1.3deg)}
+</style>
+</head>
+<body>
+<div class="board-wrap">
+<div class="board">
+
+  <div class="head">
+    <h1>Modelo E/R · Régimen Beckham <span>— estructura de datos</span></h1>
+    <p>Hammad · Paula Escudero &nbsp;|&nbsp; TaxDown · Tax Operations &nbsp;|&nbsp; v5 · comparador FUERA del flujo (lead magnet standalone) · plan snapshot</p>
+  </div>
+  <div class="legend">
+    <div class="lg"><span class="sw pk"></span> clave (PK / FK)</div>
+    <div class="lg"><span class="sw ic"></span> referencia Intercom (no se re-guarda)</div>
+    <div class="lg"><span class="sw calc"></span> campo calculado (derivado)</div>
+    <div class="lg"><span class="sw norm"></span> dato propio del expediente</div>
+    <div class="lg"><span class="sw js"></span> JSON embebido (una casilla)</div>
+    <div class="lg"><span class="sw sd"></span> soft delete (borrado lógico)</div>
+  </div>
+
+  <svg class="wires">
+    <defs>
+      <marker id="crow" markerWidth="22" markerHeight="22" refX="2" refY="11" orient="auto">
+        <path d="M20,11 L2,4 M20,11 L2,11 M20,11 L2,18" stroke="#1FA87D" stroke-width="1.6" fill="none"/>
+        <circle cx="17" cy="11" r="3" stroke="#1FA87D" stroke-width="1.6" fill="none"/>
+      </marker>
+      <marker id="one" markerWidth="14" markerHeight="22" refX="10" refY="11" orient="auto">
+        <path d="M4,4 L4,18" stroke="#1FA87D" stroke-width="1.8" fill="none"/>
+      </marker>
+    </defs>
+    <!-- Expediente -> Inmuebles (izq abajo) : 1 a muchos -->
+    <path d="M520,560 H360 V830" stroke="#1FA87D" stroke-width="2.2" fill="none"
+          marker-start="url(#one)" marker-end="url(#crow)"/>
+  </svg>
+
+  <!-- ================= EXPEDIENTE ================= -->
+  <div class="entity" style="left:90px;top:120px;width:480px">
+    <div class="etitle">EXPEDIENTE <span class="card1">1 fila = 1 solicitante</span></div>
+
+    <div class="sechd">clave</div>
+    <div class="row pk"><span class="fn">id</span><span class="ft">PK · autonumber</span></div>
+    <div class="row ic"><span class="fn">intercom_contact_id</span><span class="ft">FK → Intercom</span></div>
+
+    <div class="sechd">identidad (contacto en Intercom)</div>
+    <div class="row ic"><span class="fn">nombre_apellidos</span><span class="ft">Intercom</span></div>
+    <div class="row ic"><span class="fn">telefono</span><span class="ft">Intercom</span></div>
+    <div class="row ic"><span class="fn">email</span><span class="ft">Intercom</span></div>
+
+    <div class="sechd">identidad propia</div>
+    <div class="row"><span class="fn">tipo_documento</span><span class="ft">NIF/NIE/Pasap.</span></div>
+    <div class="row"><span class="fn">numero_documento</span><span class="ft">texto+regex</span></div>
+    <div class="row"><span class="fn">nacionalidad</span><span class="ft">lista</span></div>
+    <div class="row"><span class="fn">domicilio_notificaciones</span><span class="ft">texto</span></div>
+    <div class="row"><span class="fn">comunidad_autonoma</span><span class="ft">lista</span></div>
+    <div class="row"><span class="fn">edad</span><span class="ft">número</span></div>
+    <div class="row"><span class="fn">sexo</span><span class="ft">maternidad</span></div>
+
+    <div class="sechd">datos del régimen</div>
+    <div class="row"><span class="fn">fecha_alta_ss</span><span class="ft">fecha</span></div>
+    <div class="row calc"><span class="fn">fecha_limite_149</span><span class="ft">calc</span></div>
+    <div class="row calc"><span class="fn">dias_restantes</span><span class="ft">calc</span></div>
+    <div class="row"><span class="fn">residente_5_anios</span><span class="ft">sí/no</span></div>
+    <div class="row"><span class="fn">motivo_desplazamiento</span><span class="ft">lista</span></div>
+    <div class="row"><span class="fn">carta_empleador</span><span class="ft">sí/emitible/no</span></div>
+
+    <div class="sechd">perfil económico y familiar</div>
+    <div class="row"><span class="fn">salario_bruto_anual</span><span class="ft">número · € aprox.</span></div>
+    <div class="row"><span class="fn">cotizacion_ss</span><span class="ft">número</span></div>
+    <div class="row"><span class="fn">inversiones</span><span class="ft">no/ESP/ext/ambas</span></div>
+    <div class="row"><span class="fn">tiene_inmuebles</span><span class="ft">sí/no</span></div>
+    <div class="row"><span class="fn">conyuge_situacion</span><span class="ft">casado/pareja/no</span></div>
+    <div class="row"><span class="fn">conyuge_aplica_regimen</span><span class="ft">sí/no</span></div>
+
+    <div class="sechd">clasificación y gestión</div>
+    <div class="row"><span class="fn">resultado</span><span class="ft">directo/llamada</span></div>
+    <div class="row"><span class="fn">senales_complejidad</span><span class="ft">multi-select</span></div>
+    <div class="row"><span class="fn">plan_full_vip</span><span class="ft">snapshot · al intento</span></div>
+    <div class="row"><span class="fn">estado_expediente</span><span class="ft">estado</span></div>
+    <div class="row"><span class="fn">observaciones_cliente</span><span class="ft">texto largo</span></div>
+
+    <div class="sechd">json embebido</div>
+    <div class="row js"><span class="fn">datos_json</span><span class="ft">long text · hijos + inmuebles + comparador (reservado)</span></div>
+
+    <div class="sechd">soft delete</div>
+    <div class="row sd"><span class="fn">eliminado</span><span class="ft">checkbox · default false</span></div>
+    <div class="row sd"><span class="fn">motivo_descarte</span><span class="ft">select</span></div>
+    <div class="row sd"><span class="fn">fecha_descarte</span><span class="ft">fecha</span></div>
+  </div>
+
+
+  <div class="jsoncard" style="left:640px;top:150px;width:430px">
+<span class="jt">estructura de datos_json (schema_version 1)</span>{
+  <span class="k">"schema_version"</span>: <span class="n">1</span>,
+  <span class="k">"hijos"</span>: [
+    { <span class="k">"edad"</span>: <span class="n">2</span>, <span class="k">"vinculacion"</span>: <span class="s">"ambos"</span> }
+  ],
+  <span class="k">"inmuebles"</span>: [
+    { <span class="k">"tipo"</span>: <span class="s">"habitual"</span>, <span class="k">"alquilado"</span>: <span class="n">false</span>,
+      <span class="k">"ingresos_alquiler"</span>: <span class="n">0</span>, <span class="k">"gastos_alquiler"</span>: <span class="n">0</span> }
+  ],
+  <span class="k">"comparador"</span>: {
+    <span class="k">"estado"</span>: <span class="s">"no_conectado"</span>
+    <span style="opacity:.6">// reservado — comparador FUERA del flujo, sin integración aún</span>
+  }
+}</div>
+
+  <div class="jsoncard" style="left:1140px;top:150px;width:280px;font-family:var(--ui);font-size:11px;line-height:1.5;white-space:normal">
+<span class="jt" style="color:#F5C4B3">⚠ comparador desconectado</span>El comparador es un <b>lead magnet público</b>, standalone, fuera de este flujo. La rama <span class="k">comparador</span> del JSON queda reservada para una <b>integración futura</b> (n8n + bot); hoy no se escribe con datos reales.</div>
+
+  <div class="jsoncard" style="left:640px;top:660px;width:430px">
+<span class="jt">motivo_descarte · valores del select</span><span class="s">plazo_vencido</span> · <span class="s">residente_5_anios</span> · <span class="s">sin_alta_ss</span>
+<span class="s">incompleto</span> · <span class="s">otro</span></div>
+
+  <!-- etiquetas de relación -->
+
+  <!-- notas -->
+
+
+  <div class="views" style="left:90px;top:1330px;width:1350px">
+    <div class="vtitle">VISTAS DE AIRTABLE <b>· 10 filtros de visualización sobre la tabla única</b></div>
+    <div class="vgrid">
+      <div class="vcol">
+        <div class="vrow"><span class="vn">1 · Bandeja de entrada</span><span class="vf">eliminado=false · estado="Datos incompletos" · orden: creación ↓</span></div>
+        <div class="vrow"><span class="vn">2 · ⏳ Plazo crítico</span><span class="vf">eliminado=false · dias_restantes &lt; 30 · orden: dias_restantes ↑</span></div>
+        <div class="vrow"><span class="vn">3 · Caso claro (vía directa)</span><span class="vf">eliminado=false · resultado="directo"</span></div>
+        <div class="vrow"><span class="vn">4 · Complejos · pendientes de llamada</span><span class="vf">eliminado=false · resultado="llamada" · estado &lt; "Llamada realizada"</span></div>
+        <div class="vrow"><span class="vn">5 · Leads sin plan Full VIP</span><span class="vf">eliminado=false · plan_full_vip=false · para equipo comercial</span></div>
+      </div>
+      <div class="vcol">
+        <div class="vrow"><span class="vn">6 · En captura 030 + 149</span><span class="vf">eliminado=false · estado="En captura" · seguimiento del bot</span></div>
+        <div class="vrow"><span class="vn">7 · Listos para presentar</span><span class="vf">eliminado=false · estado="Listo para presentar"</span></div>
+        <div class="vrow"><span class="vn">8 · Presentados ante Hacienda</span><span class="vf">eliminado=false · estado="Presentado" · archivo vivo</span></div>
+        <div class="vrow"><span class="vn">9 · Descartados (soft delete)</span><span class="vf">eliminado=true · agrupado por motivo_descarte</span></div>
+        <div class="vrow"><span class="vn">10 · Con observaciones del cliente</span><span class="vf">eliminado=false · observaciones_cliente ≠ vacío · panel del fiscal</span></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+</body>
+</html>
